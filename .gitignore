@@ -1,0 +1,11 @@
+# Ambiente virtual e cache do Python
+.venv/
+__pycache__/
+*.pyc
+
+# Dados gerados nos experimentos (logs e CSVs podem ficar grandes)
+dados/*
+!dados/.gitkeep
+
+# Chave do simulador: é gerada a cada execução, não vai para o repositório
+*.key

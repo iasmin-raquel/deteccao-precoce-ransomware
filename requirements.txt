@@ -1,0 +1,4 @@
+# Dependências do projeto. As versões exatas serão fixadas
+# depois da instalação na VM (pip freeze), para reprodutibilidade.
+watchdog
+cryptography
