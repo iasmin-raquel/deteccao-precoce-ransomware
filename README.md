@@ -85,4 +85,5 @@ python3 deteccao/avaliar.py      # tempo até o alerta e % de arquivos cifrados 
 - [x] Simulador (testado na VM: 200 arquivos cifrados em 0,10 s e restaurados com conteúdo idêntico)
 - [x] Coletor (testado na VM)
 - [x] Métricas básicas (testado na VM: 3.612 eventos em 0,108 s para 200 arquivos)
-- [ ] Detector de teste (escrito, falta testar na VM)
+- [x] Detector de teste, perfil rápido (testado na VM: alerta com 13 de 10.000 arquivos cifrados)
+- [ ] Detector de teste, perfil lento (não testado)
