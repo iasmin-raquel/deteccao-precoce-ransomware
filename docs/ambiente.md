@@ -33,7 +33,7 @@ Registro das versões usadas, para que o experimento possa ser reproduzido.
 ## Isolamento
 
 - [x] Placa de rede removida da VM (verificado: nenhuma `<interface>` na configuração do libvirt)
-- [ ] OpenSSH removido (`apt purge openssh-server`)
+- [x] OpenSSH removido (`apt purge openssh-server`; verificado na VM: `ssh.service could not be found`, e `ip -br a` mostra só a interface `lo`)
 - [x] Snapshot do estado limpo criado: `vm-sem-rede` (17/12/2026 22:14, VM desligada)
 
 A rede (NAT do libvirt) ficou ativa apenas durante a instalação do sistema e dos pacotes. Nessa fase de preparação, o OpenSSH foi instalado temporariamente para acessar a VM pelo terminal do hospedeiro (o console do virt-manager não aceita colar texto), e é removido antes do snapshot. Depois disso, a placa de rede é removida e o snapshot é tirado, e todos os experimentos partem desse snapshot.

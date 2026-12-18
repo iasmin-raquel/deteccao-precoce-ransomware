@@ -1,5 +1,3 @@
-"""Modo --preparar: cria arquivos sintéticos (sem dados pessoais) na pasta de testes."""
-
 import random
 
 PALAVRAS = (
