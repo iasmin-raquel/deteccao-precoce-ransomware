@@ -1,8 +1,41 @@
 # Resultados preliminares (primeira entrega)
 
-Execuções feitas na VM descrita em `ambiente.md`, ainda com rede ativa (fase de preparação, antes do snapshot isolado). Servem para validar as ferramentas, não são os resultados finais do artigo.
+Execuções feitas na VM descrita em `ambiente.md`. Cada medida vem de uma única execução, então são resultados preliminares, não os resultados finais do artigo.
 
-## Simulador e coleta, perfil rápido, 200 arquivos
+## Execução oficial: VM isolada, perfil rápido, 10.000 arquivos
+
+Feita na VM já sem placa de rede e sem SSH (18/12/2026, 02:31 UTC), com o coletor e o detector rodando ao mesmo tempo que o simulador.
+
+| Medida | Valor |
+|---|---|
+| Arquivos cifrados | 10.000 |
+| Tempo de execução do ataque | 12,430 s |
+| Total de eventos coletados | 180.017 (130.017 em arquivos, 50.000 em diretórios) |
+| Eventos por arquivo cifrado | 18 |
+| Janela do primeiro ao último evento | 17,544 s |
+| Média de eventos por segundo | 10.261 |
+| Pico em janela de 1 s | 31.043 eventos |
+
+Eventos por tipo: modified 70.017, opened 40.000, closed 20.000, closed_no_write 20.000, created 10.000, moved 10.000, deleted 10.000.
+
+Validação da coleta: 10.000 `moved` e 10.000 `deleted`, iguais às 10.000 renomeações e 10.000 exclusões do log do simulador. Não houve perda de eventos nessa escala.
+
+Detector de teste (mais de 20 renomeações/exclusões em 500 ms):
+
+| Medida | Valor |
+|---|---|
+| Tempo até o alerta | 212 ms após o início do ataque |
+| Arquivos cifrados no alerta | 11 de 10.000 (0,11%) |
+| Detectou antes de 10% / 50% | sim / sim |
+
+Observações:
+
+- A janela de eventos (17,5 s) é maior que a duração do ataque (12,4 s). Como o horário de cada evento é o da chegada ao coletor, isso indica que, sob cerca de 10 mil eventos por segundo, o coletor ficou alguns segundos atrasado em relação ao ataque. O detector não sofreu esse efeito de forma relevante porque alertou nos primeiros milissegundos, quando ainda não havia acúmulo.
+- O ataque levou cerca de 1,24 ms por arquivo, contra 0,55 ms no teste com 200 arquivos. Uma causa possível é a disputa de CPU com o coletor e o detector (a VM tem 2 vCPUs), mas isso não foi verificado.
+
+## Testes de preparação (VM ainda com rede)
+
+### Simulador e coleta, perfil rápido, 200 arquivos
 
 | Medida | Valor |
 |---|---|
@@ -17,7 +50,7 @@ Eventos por tipo: modified 1.412, opened 800, closed 400, closed_no_write 400, c
 
 Validação da coleta: o log do simulador registra 200 renomeações e 200 exclusões, e o coletor registrou 200 `moved` e 200 `deleted`, sem perda de eventos nessa escala.
 
-## Detector de teste, perfil rápido, 10.000 arquivos
+### Detector de teste, perfil rápido, 10.000 arquivos
 
 Regra: mais de 20 renomeações/exclusões em uma janela de 500 ms.
 
@@ -34,3 +67,4 @@ A maior parte dos 166 ms corresponde à fase de varredura, que não gera renomea
 - Detector no perfil lento (expectativa teórica: não detecta, porque a janela nunca acumula mais de 2 eventos suspeitos).
 - Falsos positivos: não há carga normal ainda. Operações legítimas em massa (por exemplo `rm -r` ou o próprio `--restore`) devem disparar a regra.
 - Execuções repetidas: cada medida acima vem de uma única execução.
+- Restore verificado byte a byte (md5sum) só no teste de 200 arquivos; com 10.000, o restore informou 10.000 arquivos restaurados, sem comparação de md5.
