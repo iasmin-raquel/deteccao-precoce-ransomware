@@ -22,6 +22,7 @@ Com que antecedência é possível detectar um ransomware simulado, em ambiente 
 ```
 simulador/   simulador de ataque
 coleta/      coleta de eventos e cálculo de métricas
+deteccao/    detector de teste (protótipo) e avaliação do alerta
 dados/       logs e CSVs gerados (não versionados)
 docs/        metodologia, ambiente e anotações
 ```
@@ -67,10 +68,21 @@ Métricas básicas (usa os arquivos mais recentes de dados/):
 python3 coleta/metricas.py
 ```
 
+Detector de teste (protótipo, regra de limiar em janela deslizante), num terminal só:
+
+```bash
+python3 deteccao/detector.py --duracao 5 &
+sleep 1
+python3 simulador/simulador.py --atacar
+wait
+python3 deteccao/avaliar.py      # tempo até o alerta e % de arquivos cifrados no alerta
+```
+
 ## Status
 
 - [x] Estrutura do repositório
 - [ ] VM isolada com snapshot
 - [x] Simulador (testado na VM: 200 arquivos cifrados em 0,10 s e restaurados com conteúdo idêntico)
 - [x] Coletor (testado na VM)
-- [ ] Métricas básicas (escrito, falta rodar na VM com dados reais)
+- [x] Métricas básicas (testado na VM: 3.612 eventos em 0,108 s para 200 arquivos)
+- [ ] Detector de teste (escrito, falta testar na VM)
