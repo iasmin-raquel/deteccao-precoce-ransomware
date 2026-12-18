@@ -1,4 +1,5 @@
-# Dependências do projeto. As versões exatas serão fixadas
-# depois da instalação na VM (pip freeze), para reprodutibilidade.
-watchdog
-cryptography
+# Versões fixadas a partir do pip freeze na VM (Python 3.14.4)
+cffi==2.1.1
+cryptography==51.0.1
+pycparser==3.12
+watchdog==7.1.1

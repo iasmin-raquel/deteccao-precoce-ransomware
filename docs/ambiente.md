@@ -26,11 +26,13 @@ Registro das versões usadas, para que o experimento possa ser reproduzido.
 | Disco | 25 GB (qcow2), raiz ext4 sobre LVM com 11,5 GB |
 | Perfil de SO no virt-manager | Ubuntu 25.10 (a base do virt-manager ainda não lista o 26.04; afeta só o hardware virtual sugerido) |
 | Pacotes extras na instalação | nenhum (sem OpenSSH, sem snaps) |
-| Bibliotecas Python | [preencher após instalar: watchdog, cryptography] |
+| Pacotes instalados depois | python3-venv, python3-pip, git |
+| Bibliotecas Python | watchdog 7.1.1, cryptography 51.0.1, cffi 2.1.1, pycparser 3.12 (em venv) |
 
 ## Isolamento
 
 - [ ] Placa de rede removida da VM
+- [ ] OpenSSH removido (`apt purge openssh-server`)
 - [ ] Snapshot do estado limpo criado: [preencher nome]
 
-A rede (NAT do libvirt) ficou ativa apenas durante a instalação do sistema e dos pacotes. Depois disso, a placa de rede é removida e o snapshot é tirado, e todos os experimentos partem desse snapshot.
+A rede (NAT do libvirt) ficou ativa apenas durante a instalação do sistema e dos pacotes. Nessa fase de preparação, o OpenSSH foi instalado temporariamente para acessar a VM pelo terminal do hospedeiro (o console do virt-manager não aceita colar texto), e é removido antes do snapshot. Depois disso, a placa de rede é removida e o snapshot é tirado, e todos os experimentos partem desse snapshot.
