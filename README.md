@@ -32,12 +32,27 @@ Nenhum malware real é usado. O simulador só atua em uma pasta de testes dedica
 
 ## Como executar
 
-Em construção.
+Somente na VM isolada. Na raiz do repositório:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# cria 200 arquivos sintéticos em ~/sandbox_ransomware
+python3 simulador/simulador.py --preparar 200
+
+# ataque simulado (perfil rápido); o log vai para dados/simulador_<data>_rapido.csv
+python3 simulador/simulador.py --atacar
+
+# desfaz tudo usando a chave em simulador/chave.key
+python3 simulador/simulador.py --restore
+```
 
 ## Status
 
 - [x] Estrutura do repositório
 - [ ] VM isolada com snapshot
-- [ ] Simulador
+- [ ] Simulador (escrito, falta testar na VM)
 - [ ] Coletor
 - [ ] Métricas básicas
