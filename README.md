@@ -81,7 +81,7 @@ python3 deteccao/avaliar.py      # tempo até o alerta e % de arquivos cifrados 
 ## Status
 
 - [x] Estrutura do repositório
-- [ ] VM isolada com snapshot
+- [x] VM isolada, sem placa de rede, com snapshot `vm-sem-rede`
 - [x] Simulador (testado na VM: 200 arquivos cifrados em 0,10 s e restaurados com conteúdo idêntico)
 - [x] Coletor (testado na VM)
 - [x] Métricas básicas (testado na VM: 3.612 eventos em 0,108 s para 200 arquivos)
