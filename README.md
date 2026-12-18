@@ -61,10 +61,16 @@ python3 simulador/simulador.py --atacar
 # terminal 1: Ctrl+C. Os eventos ficam em dados/eventos_<data>_<hora>.csv
 ```
 
+Métricas básicas (usa os arquivos mais recentes de dados/):
+
+```bash
+python3 coleta/metricas.py
+```
+
 ## Status
 
 - [x] Estrutura do repositório
 - [ ] VM isolada com snapshot
 - [x] Simulador (testado na VM: 200 arquivos cifrados em 0,10 s e restaurados com conteúdo idêntico)
-- [ ] Coletor (escrito, falta testar na VM)
-- [ ] Métricas básicas
+- [x] Coletor (testado na VM)
+- [ ] Métricas básicas (escrito, falta rodar na VM com dados reais)

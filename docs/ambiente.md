@@ -21,6 +21,7 @@ Registro das versões usadas, para que o experimento possa ser reproduzido.
 | Sistema | Ubuntu Server 26.04.1 LTS (ISO `ubuntu-26.04.1-live-server-amd64.iso`) |
 | Kernel | 7.0.0-48-generic |
 | Python | 3.14.4 |
+| Fuso horário | UTC (simulador e coletor usam o mesmo relógio) |
 | Memória | 4 GB |
 | CPUs | 2 |
 | Disco | 25 GB (qcow2), raiz ext4 sobre LVM com 11,5 GB |
@@ -36,3 +37,7 @@ Registro das versões usadas, para que o experimento possa ser reproduzido.
 - [ ] Snapshot do estado limpo criado: [preencher nome]
 
 A rede (NAT do libvirt) ficou ativa apenas durante a instalação do sistema e dos pacotes. Nessa fase de preparação, o OpenSSH foi instalado temporariamente para acessar a VM pelo terminal do hospedeiro (o console do virt-manager não aceita colar texto), e é removido antes do snapshot. Depois disso, a placa de rede é removida e o snapshot é tirado, e todos os experimentos partem desse snapshot.
+
+## Limitações conhecidas da coleta
+
+O horário de cada evento no CSV do coletor é o momento em que o evento chega ao watchdog, que lê o inotify em lotes. No perfil rápido, vários eventos consecutivos aparecem com o mesmo milissegundo, então a ordem das linhas é confiável, mas a resolução temporal fina não é.
