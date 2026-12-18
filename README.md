@@ -49,10 +49,22 @@ python3 simulador/simulador.py --atacar
 python3 simulador/simulador.py --restore
 ```
 
+Coleta de eventos durante o ataque, com dois terminais:
+
+```bash
+# terminal 1: começa a observar ~/sandbox_ransomware
+python3 coleta/coletor.py
+
+# terminal 2: roda o ataque
+python3 simulador/simulador.py --atacar
+
+# terminal 1: Ctrl+C. Os eventos ficam em dados/eventos_<data>_<hora>.csv
+```
+
 ## Status
 
 - [x] Estrutura do repositório
 - [ ] VM isolada com snapshot
-- [ ] Simulador (escrito, falta testar na VM)
-- [ ] Coletor
+- [x] Simulador (testado na VM: 200 arquivos cifrados em 0,10 s e restaurados com conteúdo idêntico)
+- [ ] Coletor (escrito, falta testar na VM)
 - [ ] Métricas básicas
