@@ -9,3 +9,6 @@ dados/*
 
 # Chave do simulador: é gerada a cada execução, não vai para o repositório
 *.key
+
+# Instruções locais do assistente, não versionar
+CLAUDE.md
