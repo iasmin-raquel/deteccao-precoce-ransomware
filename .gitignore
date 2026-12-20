@@ -6,6 +6,11 @@ __pycache__/
 # Dados gerados nos experimentos (logs e CSVs podem ficar grandes)
 dados/*
 !dados/.gitkeep
+!dados/consolidados/
+dados/consolidados/*
+!dados/consolidados/README.md
+!dados/consolidados/eventos.csv
+!dados/consolidados/execucoes.csv
 
 # Chave do simulador: é gerada a cada execução, não vai para o repositório
 *.key

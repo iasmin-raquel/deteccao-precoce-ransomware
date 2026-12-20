@@ -1,0 +1,8 @@
+﻿data_execucao;perfil;tipo;quantidade;tipo_considerado_pela_regra
+2026-12-18;rápido;modified;70017;não
+2026-12-18;rápido;opened;40000;não
+2026-12-18;rápido;closed;20000;não
+2026-12-18;rápido;closed_no_write;20000;não
+2026-12-18;rápido;created;10000;não
+2026-12-18;rápido;moved;10000;sim
+2026-12-18;rápido;deleted;10000;sim

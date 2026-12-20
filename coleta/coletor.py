@@ -47,8 +47,8 @@ class GravadorDeEventos(FileSystemEventHandler):
         self.contagem_por_tipo = {}
 
     def on_any_event(self, evento):
-        # O horário é o momento em que o evento chega ao coletor. A diferença
-        # para o instante real da operação é pequena (fração de milissegundo).
+        # O horário é o momento em que o evento chega ao coletor. O atraso
+        # pode variar com a carga e o processamento em lotes.
         horario = datetime.now().astimezone().isoformat(timespec="milliseconds")
         destino = getattr(evento, "dest_path", "") or ""
         with self.lock:

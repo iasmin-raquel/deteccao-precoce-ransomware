@@ -1,0 +1,169 @@
+\documentclass[12pt]{article}
+\usepackage{sbc-template}
+\usepackage{graphicx}
+\usepackage[brazil]{babel}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Detecção precoce de ransomware em Linux a partir de eventos de arquivo},
+  pdfauthor={Maria Isabel Tenório de Oliveira, Iasmin Raquel de Souza Barros, Thiago Ferreira da Silva}}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\fi
+\makeatletter
+\renewcommand{\@biblabel}[1]{\hspace{.65em}}
+\setlength{\belowcaptionskip}{4pt}
+\makeatother
+\setlength{\emergencystretch}{1.8em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\title{Detecção precoce de ransomware em Linux a partir de eventos de arquivo}
+\author{Maria Isabel Tenório de Oliveira\inst{1}, Iasmin Raquel de Souza Barros\inst{1}\\
+Thiago Ferreira da Silva\inst{1}}
+\address{Universidade Federal do Agreste de Pernambuco (UFAPE)\\
+Garanhuns -- PE -- Brasil
+\email{\{isabel.tenorio, iasmin.barros, thiago.fsilva2\}@ufape.edu.br}}
+\begin{document}
+\maketitle
+
+\begin{resumo}
+Este trabalho avalia a detecção precoce de ransomware simulado em Linux a partir de eventos de arquivo. Em uma máquina virtual isolada, um simulador cifrou 10.000 arquivos sintéticos de forma reversível. Um detector baseado em inotify contou renomeações e exclusões em janelas de 500~ms. Na única execução oficial, o alerta saiu 212~ms após o início, com 11 arquivos já cifrados (0,11\%). Ainda não foram medidos os falsos positivos durante o uso normal do sistema.\\
+\textbf{Palavras-chave:} ransomware, detecção precoce, Linux, inotify, eventos de arquivo.
+\end{resumo}
+
+\begin{abstract}
+This study evaluates early detection of simulated ransomware on Linux using file events. In an isolated virtual machine, a simulator reversibly encrypted 10,000 synthetic files. An inotify-based detector counted file renames and deletions in 500~ms windows. In the single official run, the detector raised an alert 212~ms after the simulation started, when 11 files (0.11\%) had been encrypted. False positives during normal use have yet to be measured.\\
+\textbf{Keywords:} ransomware, early detection, Linux, inotify, file events.
+\end{abstract}
+
+\section{Introdução}
+Ransomware é um tipo de software malicioso que cifra os arquivos da vítima e exige um pagamento, o resgate, para devolvê-los. Nos ataques mais recentes, os criminosos também copiam os dados antes de cifrá-los e ameaçam divulgá-los, prática conhecida como dupla extorsão~\cite{mcintosh2024}. Ainda assim, a criptografia dos arquivos continua sendo o foco da maior parte dos estudos de detecção, e é nessa fase que ainda é possível interromper o ataque antes que o dano se consolide~\cite{begovic2023}.
+
+Nessa fase, o que importa é detectar cedo, porque quanto mais arquivos já foram cifrados quando o alerta é dado, maior o prejuízo. Neste trabalho, detecção precoce significa perceber o ataque durante a execução, quando os primeiros arquivos são cifrados. O CryptoDrop~\cite{scaife2016} e o Peeler~\cite{ahmed2021} medem essa antecedência, mas em Windows. Em Linux, o desempenho de um detector pode mudar com o sistema de arquivos e com a carga de uso~\cite{reategui2024}, então vale observar como a detecção se comporta nesse ambiente.
+
+O objetivo deste trabalho é medir a antecedência do alerta em uma máquina virtual Linux isolada, com um simulador em Python e arquivos sintéticos. A pesquisa é preliminar e considera duas perguntas.
+
+\noindent\textbf{P1.} Quanto tempo decorreu do início da simulação até o primeiro alerta?\\
+\textbf{P2.} Quantos arquivos já estavam cifrados no alerta e qual era a fração do total?
+
+O restante do artigo apresenta os trabalhos relacionados (Seção 2), a metodologia (Seção 3), os resultados preliminares (Seção 4) e as conclusões e os próximos passos (Seção 5).
+
+\section{Trabalhos relacionados}
+Os trabalhos mais próximos medem quantos arquivos o usuário perde até o alerta. O CryptoDrop~\cite{scaife2016} combina mudança de tipo de arquivo, similaridade entre versões e entropia das escritas, e reporta perda mediana de 10 arquivos em um corpus de 5.099, em uma máquina virtual Windows. Os autores também classificam o ransomware em três classes conforme o tratamento do arquivo original, e o ataque simulado neste trabalho corresponde à Classe C, em que o original é lido, um novo arquivo é gravado e o original é apagado. O Peeler~\cite{ahmed2021} monitora eventos de kernel do Windows e reporta alerta, em média, 115,3~ms após a conclusão da cifragem de um arquivo.
+
+Em Linux, uma árvore de decisão e um MLP foram incorporados a programas eBPF para medir o tempo de processamento por evento~\cite{brodzik2024}. Essa medida difere do tempo até detectar um ataque. Outra abordagem combina a verificação do executável com uma fase dinâmica em eBPF. O ataque foi interrompido em 1,0 a 5,4~s em três de quatro amostras reais, com 0,07\% a 0,56\% dos arquivos afetados~\cite{sekar2024}.
+
+O GuardFS avalia a detecção e a resposta em Linux~\cite{guardfs2025}. Os autores comparam o conteúdo antes e depois do experimento para medir a perda em bytes. Aqui, mede-se a antecedência do alerta, pois a simulação prossegue após o aviso.
+
+A literatura também aponta limites da avaliação. A entropia, por exemplo, pode ser insuficiente para distinguir a cifragem de outras operações~\cite{mcintosh2024}. Em um estudo de detecção no armazenamento, um modelo treinado em NTFS obteve F1 de 98\% nesse sistema e de 74,4\% em EXT4~\cite{reategui2024}. Já em um estudo sobre malware Android, divisões aleatórias entre treino e teste e proporções irreais de amostras benignas e maliciosas inflaram os resultados~\cite{pendlebury2019}.
+
+Os trabalhos revistos usam ambientes e marcos de tempo diferentes. Para o cenário em Linux deste estudo, resta relacionar o tempo até o alerta à quantidade de arquivos já cifrados. Para isso, usamos um registro de referência da mesma execução.
+
+\section{Metodologia}
+Como mostra a Figura~\ref{fig:arquitetura}, o coletor e o detector observam a mesma pasta em paralelo. O registro do simulador serve de referência para o cálculo das métricas e a avaliação do alerta.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.99\linewidth]{arquitetura.pdf}
+\caption{Coleta de eventos e avaliação do alerta na máquina virtual isolada.}
+\label{fig:arquitetura}
+\end{figure}
+
+\subsection{Ambiente}
+A execução oficial foi feita em uma máquina virtual Linux (Ubuntu Server 26.04.1, kernel 7.0.0-48, Python 3.14.4, 4 GB de RAM, 2 vCPUs e disco de 25 GB, com sistema de arquivos EXT4 sobre LVM), criada com KVM/QEMU e libvirt em um host Zorin OS 18.1. Depois da preparação, foram removidos a placa de rede da máquina virtual e o servidor SSH. Um snapshot feito com a máquina desligada permite restaurar o estado inicial.
+
+\subsection{Simulador de ransomware}
+O simulador em Python atua sobre arquivos sintéticos, sem usar ransomware real. Os arquivos (documentos de texto, notas em Markdown e planilhas CSV, de 2 a 64 KB) são gerados de forma determinística, com semente fixa. Depois de uma varredura da pasta de testes, cada arquivo passa por cópia temporária, criptografia da cópia, renomeação para a extensão \texttt{.cifrado} e exclusão do original, o que corresponde à Classe C descrita na literatura~\cite{scaife2016}. A cifragem usa Fernet e a chave é guardada à parte para restaurar os arquivos. Avaliou-se o perfil rápido, sem pausas. O perfil lento, com pausa de 1~s por arquivo, ainda não foi testado. Por segurança, o simulador só atua em uma pasta de testes dedicada e se recusa a executar como root, a seguir links simbólicos ou a apontar para diretórios do sistema.
+
+O cenário pressupõe um processo com permissão de escrita na pasta. Ficam fora do escopo o acesso inicial ao sistema, a exfiltração de dados e a interrupção automática.
+
+\subsection{Registro de referência}
+Cada operação do simulador é gravada em um CSV com horário no padrão ISO 8601 em milissegundos, operação, arquivo e fase, com gravação imediata de cada linha. Esse registro é a referência para contar quantos arquivos já estavam cifrados em cada instante.
+
+\subsection{Coleta de eventos}
+Enquanto o simulador executa, um coletor baseado no inotify (biblioteca \texttt{watchdog}) observa a pasta de testes de forma recursiva e grava em CSV os eventos de criação, modificação, movimentação, exclusão, abertura e fechamento de arquivos, com horário, tipo, caminho e destino. O horário de cada evento corresponde ao de sua chegada ao coletor. Como o inotify é lido em lotes, eventos consecutivos podem receber o mesmo horário em milissegundos. O inotify também não informa o processo responsável.
+
+\subsection{Detecção e métricas}
+A regra soma as renomeações e exclusões de arquivos em todas as subpastas monitoradas. Ela ignora os eventos de diretórios e emite um único alerta quando a soma passa de 20 em uma janela deslizante de 500~ms. Os parâmetros são ajustáveis.
+
+Para responder à P1, o tempo até o alerta é contado desde o início da simulação, incluindo a varredura. Para a P2, contam-se os arquivos cuja cifragem foi registrada até o instante do alerta. Empates de horário contam como cifrados, de forma conservadora. O percentual é calculado sobre o total de arquivos cifrados ao fim da execução.
+
+A hipótese é que, no perfil rápido, a regra alerte antes da cifragem de 10\% dos arquivos. Adotamos esse marco como critério de sucesso e o de 50\% como referência adicional.
+
+\section{Resultados preliminares}
+Os resultados vêm de uma única execução oficial, feita em 18/12/2026 na máquina virtual já sem placa de rede e sem SSH, com o coletor e o detector rodando ao mesmo tempo que o simulador, no perfil rápido e com 10.000 arquivos. 
+
+\subsection{Ataque simulado e coleta de eventos}
+A Tabela~\ref{tab:coleta} resume a execução, e a Figura~\ref{fig:eventos} mostra os eventos por tipo.
+
+\begin{table}[htbp]
+\centering
+\caption{Ataque simulado e coleta de eventos na execução oficial.}
+\label{tab:coleta}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Medida} & \textbf{Valor}\\ \hline
+Arquivos cifrados & 10.000\\ \hline
+Duração do ataque & 12,430 s\\ \hline
+Eventos coletados & 180.017\\ \hline
+Eventos em arquivos e diretórios & 130.017 e 50.000, respectivamente\\ \hline
+Eventos por arquivo cifrado & Aproximadamente 18\\ \hline
+Intervalo do primeiro ao último evento & 17,544 s\\ \hline
+Média de eventos por segundo & 10.261\\ \hline
+Pico em janela de 1 s & 31.043 eventos\\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.93\linewidth]{eventos.pdf}
+\caption{Eventos por tipo na execução oficial. As barras pretas indicam os dois tipos considerados pelo detector.}
+\label{fig:eventos}
+\end{figure}
+
+Dos 180.017 eventos registrados pelo coletor, 20.000 (11,11\%) foram renomeações ou exclusões. Os 10.000 eventos \texttt{moved} e os 10.000 \texttt{deleted} coincidem em quantidade com as operações correspondentes no registro do simulador. A coincidência dos totais, por si só, não confirma a correspondência de cada evento.
+
+Em um teste de preparação com 200 arquivos, a restauração devolveu todos com conteúdo idêntico ao original, verificado com \texttt{md5sum}. Na execução com 10.000 arquivos, o programa informou que restaurou todos, mas o conteúdo não foi conferido da mesma forma.
+
+\subsection{Detector de limiar}
+A Tabela~\ref{tab:detector} compara duas execuções no perfil rápido, com a mesma regra de limiar.
+
+\begin{table}[htbp]
+\centering
+\caption{Desempenho do detector em duas execuções com 10.000 arquivos.}
+\label{tab:detector}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Medida} & \textbf{Preparação} & \textbf{Execução oficial}\\ \hline
+Rede da máquina virtual & Ativa & Removida\\ \hline
+Tempo até o alerta & 166 ms & 212 ms\\ \hline
+Arquivos cifrados no alerta & 13 & 11\\ \hline
+Percentual cifrado no alerta & 0,13\% & 0,11\%\\ \hline
+Alerta antes de 10\% e de 50\% & Sim & Sim\\ \hline
+\end{tabular}
+\end{table}
+
+Na execução oficial, o primeiro alerta ocorreu 212~ms após o início (P1), com 11 arquivos já cifrados, ou 0,11\% do total (P2). O critério de 10\% foi atendido nessa execução. Na preparação, o tempo até o alerta foi 46~ms menor, mas havia dois arquivos a mais já cifrados. Como a varredura inicial também entra na medida de tempo, o alerta mais rápido pode coincidir com um número maior de arquivos afetados.
+
+\subsection{Discussão e ameaças à validade}
+Com 10.000 arquivos, os marcos de 10\% e 50\% correspondem a 1.000 e 5.000 arquivos. Por isso, a contagem no instante do alerta é mais informativa. O detector apenas sinaliza a atividade. A simulação prosseguiu até os 10.000 arquivos e não se pode concluir que os 9.989 restantes teriam sido preservados.
+
+O simulador gera uma renomeação e uma exclusão por arquivo. Como a regra foi escrita a partir desse comportamento, o cenário favorece a detecção. Operações legítimas em massa, como a limpeza de uma pasta, também podem gerar esses eventos. Sem uma carga de uso normal, a frequência de falsos positivos permanece desconhecida.
+
+A janela de eventos (17,544~s) superou a duração da simulação (12,430~s). Essa diferença sugere um atraso na coleta, mas os intervalos têm marcos distintos. O tempo médio por arquivo foi de cerca de 1,24~ms, contra 0,55~ms no teste com 200 arquivos. A disputa de CPU na máquina com duas vCPUs é uma explicação possível, ainda sem verificação.
+
+Com uma execução por condição, não se pode estimar a variação entre testes nem atribuir as diferenças à rede. Os resultados se limitam a uma configuração Linux, a arquivos sintéticos e ao perfil rápido.
+
+\section{Conclusões e próximos passos}
+Na execução oficial, o alerta saiu em 212~ms, com 11 dos 10.000 arquivos cifrados. A comparação com a preparação mostra por que vale medir tanto o tempo até o alerta quanto a quantidade de arquivos já afetados.
+
+Os próximos passos incluem repetir as execuções, avaliar o perfil lento, verificar o conteúdo dos 10.000 arquivos restaurados e medir falsos positivos com atividades legítimas. Também está prevista a comparação da regra com um Random Forest, separando as execuções de treino e teste em ordem temporal~\cite{pendlebury2019}. Uma extensão possível é identificar o processo responsável pelas operações com eBPF~\cite{brodzik2024,sekar2024}.
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+\end{document}

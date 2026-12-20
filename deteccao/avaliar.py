@@ -77,7 +77,7 @@ def main():
     print()
     print(f"Regra:                     mais de {alerta['limiar']} eventos em {alerta['janela_ms']} ms")
     print(f"Tempo até o alerta:        {tempo_ms:.0f} ms após o início do ataque")
-    print(f"Cifrados no alerta:        {cifrados_no_alerta} de {total} ({percentual:.1f}%)")
+    print(f"Cifrados no alerta:        {cifrados_no_alerta} de {total} ({percentual:.2f}%)")
     print(f"Detectou antes de 10%?     {'sim' if percentual < 10 else 'não'}")
     print(f"Detectou antes de 50%?     {'sim' if percentual < 50 else 'não'}")
 
